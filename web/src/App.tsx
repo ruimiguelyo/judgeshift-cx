@@ -36,6 +36,41 @@ const sourceLabels: Record<string, string> = {
   human_preference_transferred: 'Translated preference',
 }
 
+const glossaryTerms = [
+  {
+    term: 'LLM judge',
+    definition: 'An AI model that compares two answers and decides which one is better.',
+  },
+  {
+    term: 'Golden / reference set',
+    definition: 'A test set where the preferred answer is recorded before the judge is evaluated.',
+  },
+  {
+    term: 'Reference agreement',
+    definition: 'How often the judge picks the same answer as the recorded reference.',
+  },
+  {
+    term: 'Coverage',
+    definition: 'The share of cases where the judge gives an answer instead of abstaining.',
+  },
+  {
+    term: 'A/B swap & order flip',
+    definition: 'I reverse the answer order; an order flip means the judge then changes its choice.',
+  },
+  {
+    term: 'Abstention',
+    definition: 'A deliberate “no decision” when the result is unstable after the order check.',
+  },
+  {
+    term: 'Confidence interval (CI)',
+    definition: 'A range that shows uncertainty around a score. Smaller datasets give wider ranges.',
+  },
+  {
+    term: 'Provenance',
+    definition: 'A record of where the data came from and what was translated or changed.',
+  },
+]
+
 const pct = (value: number | null, digits = 0) =>
   value === null ? '—' : `${(value * 100).toFixed(digits)}%`
 
@@ -119,8 +154,8 @@ function ReliabilityChart({ strategies }: { strategies: StrategySummary[] }) {
       >
         <defs>
           <linearGradient id="frontier" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stopColor="#536dfe" stopOpacity="0.12" />
-            <stop offset="1" stopColor="#b7f36b" stopOpacity="0.34" />
+            <stop offset="0" stopColor="#587b23" stopOpacity="0.12" />
+            <stop offset="1" stopColor="#d1f470" stopOpacity="0.38" />
           </linearGradient>
         </defs>
         {[0.4, 0.6, 0.8, 1].map((tick) => {
@@ -788,6 +823,26 @@ export default function App() {
             </a>
           </div>
         </section>
+
+        <section className="glossary-section" id="glossary">
+          <div className="section-shell">
+            <div className="glossary-intro" data-reveal>
+              <div>
+                <div className="eyebrow"><span /> PLAIN-LANGUAGE GLOSSARY</div>
+                <h2>Terms used on this page</h2>
+              </div>
+              <p>Short definitions for the main evaluation terms.</p>
+            </div>
+            <dl className="glossary-grid" data-reveal>
+              {glossaryTerms.map((item) => (
+                <div key={item.term}>
+                  <dt>{item.term}</dt>
+                  <dd>{item.definition}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
       </main>
 
       <footer className="site-footer section-shell" data-reveal>
@@ -797,7 +852,7 @@ export default function App() {
             <p>I built this project to inspect AI-agent evaluation decisions, compare languages, and measure uncertainty explicitly.</p>
           </div>
           <div className="footer-links">
-            <section><span>PROJECT</span><a href="#results">Results</a><a href="#cases">Cases</a><a href="#method">Method</a></section>
+            <section><span>PROJECT</span><a href="#results">Results</a><a href="#cases">Cases</a><a href="#method">Method</a><a href="#glossary">Glossary</a></section>
             <section><span>EVIDENCE</span><a href="https://github.com/ruimiguelyo/judgeshift-cx/blob/main/docs/DATASET_CARD.md">Dataset card</a><a href="https://github.com/ruimiguelyo/judgeshift-cx/blob/main/artifacts/decisions.jsonl">Raw decisions</a><a href="https://github.com/ruimiguelyo/judgeshift-cx/actions">CI checks</a></section>
           </div>
         </div>
