@@ -28,30 +28,15 @@ failure cases, parser compliance, and why the selective judge does not simply �
 
 ## Why I built it
 
-“LLM-as-a-judge” is easy to demo and surprisingly hard to trust. A high aggregate score
-can hide position bias, language drift, label ambiguity, and failures on security-sensitive
-support conversations. I wanted a small experiment that exposes those failure modes rather
-than another wrapper around an API.
+I run an Etsy store and sometimes struggle to keep up with customer messages. That made me think about building a system that could understand a request and automatically select or generate an appropriate reply.
 
-JudgeShift CX compares four evaluation strategies on the same 36 response pairs:
+Before letting AI respond to real customers, though, I wanted to answer a more important question: how do I know the reply it chooses is actually good?
 
-- a deliberately weak **length baseline**;
-- a single-pass **holistic LLM judge**;
-- a dimension-by-dimension **rubric judge**;
-- a **selective rubric judge** that evaluates both response orders and abstains when the
-  normalized answer changes.
+That led me to build JudgeShift CX, a small experiment comparing different LLM evaluation strategies across English and Portuguese customer-support responses. The goal was to test not only whether a judge picks the preferred answer, but also whether it remains reliable under position changes, ambiguity, and simple dataset biases.
 
-The cases are paired across English and Portuguese (Portugal). Twelve scenarios per language
-are controlled support cases with explicit policy references; six originate from real
-HelpSteer3 human-preference annotations. The Portuguese versions of those six are clearly
-marked as translated preference transfers, not as new Portuguese human annotations.
+One early result showed why this matters: a basic length heuristic initially achieved perfect accuracy simply because the preferred answers were longer. I added a verbosity stress test to expose that weakness.
 
-The first run surfaced a critical confound: the length baseline matched every reference because
-the preferred answers happened to be at least as long as their alternatives. I kept that result
-and added a generated **verbosity stress test** that pads only the losing response until it is
-longer. The dashboard compares every strategy before and after this perturbation. A perfect
-baseline becomes evidence about the dataset, not evidence that the heuristic understands quality.
-
+The project ultimately became an evaluation layer for a broader customer-support automation idea: automate when confidence is high, and abstain when it is not.
 ## What this demonstrates
 
 - golden-dataset design and provenance;
