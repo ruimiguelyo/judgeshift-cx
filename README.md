@@ -49,26 +49,22 @@ The project ultimately became an evaluation layer for a broader customer-support
 - an optional Braintrust-compatible evaluation entry point;
 - a typed Python pipeline, automated tests, and a static TypeScript dashboard.
 
-## Evaluation foundations I studied
+### Evaluation foundations I studied and helped me build this
+A lot of what I learned while building this project came from Braintrust's material and videos.
 
-I built JudgeShift CX while working through Braintrust's evaluation material. These resources
-helped me turn the general idea of “LLM-as-a-judge” into a reproducible engineering workflow:
+I started with their content on evals and LLM-as-a-judge, then searched for other ways to measure agreement between the judges and the expected results. That's how I ended up using Cohen's kappa from scikit-learn, which made more sense for what I wanted to measure than just looking at accuracy.
 
-- [Intro to Evals with Braintrust](https://www.youtube.com/watch?v=9uEay1jQM3w) — I applied the
-  dataset, prompt, scorer, and evaluation-workflow pattern to my committed golden set and judge
-  strategies.
-- [Evals 101](https://www.youtube.com/watch?v=bk0TmxoZlUY) — I used the offline-evaluation and
-  replay mindset for local, deterministic runs with raw decisions and reports kept in the repo.
-- [Braintrust Evals documentation](https://www.braintrust.dev/docs/evaluate) — I followed the
-  custom-scorer and evaluation-entry-point ideas in my Braintrust-compatible adapter.
-- [What is an LLM-as-a-judge?](https://www.braintrust.dev/articles/what-is-llm-as-a-judge) — I
-  translated judge criteria into holistic, rubric, and selective prompts, then tested them for
-  order sensitivity and abstention instead of trusting a single score.
+These were some of the resources that helped me:
 
-The resources are references for the implementation, not a substitute for the committed
-evidence: the dataset, prompts, raw outputs, metrics, limitations, and replay command remain
-available for inspection below.
+- [Intro to Evals with Braintrust](https://www.youtube.com/watch?v=9uEay1jQM3w)
+- [Evals 101](https://www.youtube.com/watch?v=bk0TmxoZlUY)
+- [Braintrust Evals documentation](https://www.braintrust.dev/docs/evaluate)
+- [What is an LLM-as-a-judge?](https://www.braintrust.dev/articles/what-is-llm-as-a-judge)
+- [Cohen's kappa — scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)
 
+From there I kept experimenting and adding things as I ran into problems or questions while building the project.
+
+[Read my methodology](https://github.com/ruimiguelyo/judgeshift-cx/blob/main/docs/METHODOLOGY.md) · [Inspect my results analysis](https://github.com/ruimiguelyo/judgeshift-cx/blob/main/docs/RESULTS.md) · [Review my limitations](https://github.com/ruimiguelyo/judgeshift-cx/blob/main/docs/LIMITATIONS.md)
 ## Reproduce it
 
 The committed `artifacts/` directory contains the exact raw decisions and report shown in the
