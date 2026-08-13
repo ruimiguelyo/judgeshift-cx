@@ -2,7 +2,7 @@
   "generated_at": "2026-08-13T12:49:30.496226+00:00",
   "dataset_path": "artifacts/verbosity_stress/dataset.jsonl",
   "dataset_sha256": "b0fbeef42d0719b4cbfe0cda8703866b3f2ce857adc3661c8946ff8d1b81ccab",
-  "git_revision": null,
+  "git_revision": "88acfe584883577b61037d4b68731910c62a8255",
   "model": "Qwen/Qwen3-4B-Instruct-2507",
   "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
   "generation": {

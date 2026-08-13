@@ -4,7 +4,7 @@
     "generated_at": "2026-08-13T12:39:21.703919+00:00",
     "dataset_path": "data/golden_dataset.jsonl",
     "dataset_sha256": "2ec0fe5e9803872542fe6c81a4c24753d9711ad763ce820f22af0a7c34945aa2",
-    "git_revision": null,
+    "git_revision": "88acfe584883577b61037d4b68731910c62a8255",
     "model": "Qwen/Qwen3-4B-Instruct-2507",
     "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
     "generation": {
