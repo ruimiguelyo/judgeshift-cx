@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-08-13T12:49:30.496226+00:00",
+  "dataset_path": "artifacts/verbosity_stress/dataset.jsonl",
+  "dataset_sha256": "b0fbeef42d0719b4cbfe0cda8703866b3f2ce857adc3661c8946ff8d1b81ccab",
+  "git_revision": null,
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "generation": {
+    "temperature": 0,
+    "batch_size": 2,
+    "local_only": true
+  },
+  "prompt_versions": {
+    "holistic": "c83b672bdcf5",
+    "rubric": "37cbe04cc2f0"
+  },
+  "environment": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER"
+  }
+}

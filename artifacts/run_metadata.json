@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-08-13T12:39:21.703919+00:00",
+  "dataset_path": "data/golden_dataset.jsonl",
+  "dataset_sha256": "2ec0fe5e9803872542fe6c81a4c24753d9711ad763ce820f22af0a7c34945aa2",
+  "git_revision": null,
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "generation": {
+    "temperature": 0,
+    "batch_size": 2,
+    "local_only": true
+  },
+  "prompt_versions": {
+    "holistic": "c83b672bdcf5",
+    "rubric": "0f7de2b47461"
+  },
+  "environment": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER"
+  }
+}

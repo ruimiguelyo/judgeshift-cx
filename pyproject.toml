@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "judgeshift-cx"
+version = "0.1.0"
+description = "A bilingual, human-grounded study of LLM-as-a-judge reliability in customer support."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = { file = "LICENSE" }
+authors = [{ name = "Rui Sá" }]
+keywords = ["llm-evaluation", "llm-as-a-judge", "customer-support", "braintrust", "nlp"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.26,<3",
+  "pydantic>=2.8,<3",
+  "scikit-learn>=1.5,<2",
+  "typer>=0.12,<1",
+]
+
+[project.optional-dependencies]
+local = [
+  "accelerate>=1.0,<2",
+  "safetensors>=0.5,<1",
+  "torch>=2.8,<3",
+  "transformers>=4.57,<6",
+]
+braintrust = [
+  "braintrust>=0.2,<1",
+]
+dev = [
+  "mypy>=1.14,<2",
+  "pytest>=9.0.3,<10",
+  "pytest-cov>=6,<8",
+  "ruff>=0.9,<1",
+]
+
+[project.scripts]
+judgeshift = "judgeshift.cli:app"
+
+[project.urls]
+Homepage = "https://ruimiguelyo.github.io/judgeshift-cx/"
+Repository = "https://github.com/ruimiguelyo/judgeshift-cx"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/judgeshift"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["judgeshift"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*"]
+ignore_missing_imports = true
