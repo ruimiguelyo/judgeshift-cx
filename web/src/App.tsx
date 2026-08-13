@@ -1,7 +1,6 @@
 import {
   ArrowDown,
   ArrowUpRight,
-  BookOpen,
   Braces,
   Check,
   ChevronDown,
@@ -10,7 +9,6 @@ import {
   Languages,
   RefreshCw,
   Scale,
-  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -121,8 +119,8 @@ function ReliabilityChart({ strategies }: { strategies: StrategySummary[] }) {
       >
         <defs>
           <linearGradient id="frontier" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stopColor="#d66d42" stopOpacity="0.18" />
-            <stop offset="1" stopColor="#91d7b5" stopOpacity="0.4" />
+            <stop offset="0" stopColor="#536dfe" stopOpacity="0.12" />
+            <stop offset="1" stopColor="#b7f36b" stopOpacity="0.34" />
           </linearGradient>
         </defs>
         {[0.4, 0.6, 0.8, 1].map((tick) => {
@@ -155,7 +153,7 @@ function ReliabilityChart({ strategies }: { strategies: StrategySummary[] }) {
           COVERAGE
         </text>
         <text x="428" y="78" className="chart-frontier-label">
-          higher trust →
+          more agreement + coverage →
         </text>
         {plot.map((point) => {
           const alignRight = point.x > 500
@@ -187,7 +185,7 @@ function BreakdownBars({ data, strategy }: { data: Results; strategy: string }) 
   const consistency = data.language_consistency.find((row) => row.strategy === strategy)
 
   return (
-    <div className="parity-grid">
+    <div className="parity-grid" data-reveal>
       <div className="parity-bars">
         {language.map((row) => (
           <div className="bar-row" key={row.slice}>
@@ -229,16 +227,17 @@ function StressTest({ base, stress }: { base: Results; stress: Results }) {
   const length = rows.find((row) => row.strategy === 'length')
 
   return (
-    <div className="stress-grid">
+    <div className="stress-grid" data-reveal>
       <article className="stress-story">
-        <span className="tradeoff-kicker">THE 100% TRAP</span>
+        <span className="tradeoff-kicker">LENGTH BASELINE / STRESS TEST</span>
         <h3>
-          A perfect baseline exposed a <em>bad shortcut.</em>
+          Length baseline: {pct(length?.before?.end_to_end_accuracy ?? null)} →{' '}
+          {pct(length?.after?.end_to_end_accuracy ?? null)} after padding the losing answer
         </h3>
         <p>
-          On the golden set, every preferred answer happened to be at least as long as its rival.
-          So “pick the longer answer” scored {pct(length?.before?.agreement ?? null)} without
-          understanding a word.
+          Every preferred answer in the reference set was at least as long as its alternative.
+          The length-only rule therefore reached {pct(length?.before?.agreement ?? null)} agreement
+          on that set.
         </p>
         <div className="stress-number">
           <div><span>Golden set</span><strong>{pct(length?.before?.end_to_end_accuracy ?? null)}</strong></div>
@@ -322,7 +321,7 @@ function CaseExplorer({ data, stress }: { data: Results; stress: Results }) {
   const prediction = selected.predictions[strategy]
 
   return (
-    <div className="explorer-shell">
+    <div className="explorer-shell" data-reveal>
       <div className="explorer-toolbar">
         <label>
           <span>Dataset</span>
@@ -512,6 +511,48 @@ export default function App() {
       )
   }, [])
 
+  useEffect(() => {
+    if (!data || !stress) return
+
+    const root = document.documentElement
+    const revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    root.classList.add('motion-ready')
+
+    const updateScrollProgress = () => {
+      const scrollable = root.scrollHeight - window.innerHeight
+      const progress = scrollable > 0 ? window.scrollY / scrollable : 0
+      root.style.setProperty('--scroll-progress', String(Math.min(1, Math.max(0, progress))))
+    }
+
+    updateScrollProgress()
+    window.addEventListener('scroll', updateScrollProgress, { passive: true })
+
+    if (prefersReducedMotion) {
+      revealTargets.forEach((element) => element.classList.add('is-visible'))
+      return () => window.removeEventListener('scroll', updateScrollProgress)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        })
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+    )
+
+    revealTargets.forEach((element) => observer.observe(element))
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', updateScrollProgress)
+    }
+  }, [data, stress])
+
   if (error) return <ErrorState message={error} />
   if (!data || !stress) return <LoadingState />
 
@@ -529,6 +570,7 @@ export default function App() {
 
   return (
     <>
+      <div className="scroll-progress" aria-hidden="true"><span /></div>
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="JudgeShift CX home">
           <span className="brand-mark">JS</span>
@@ -548,17 +590,12 @@ export default function App() {
 
       <main id="top">
         <section className="hero section-shell">
-          <div className="hero-copy">
-            <div className="eyebrow"><span /> HUMAN-GROUNDED EVALUATION</div>
-            <h1>
-              When AI grades AI,
-              <br />
-              <em>I test the grader.</em>
-            </h1>
+          <div className="hero-copy" data-reveal>
+            <div className="eyebrow"><span /> LLM JUDGE EVALUATION / EN + PT-PT</div>
+            <h1>I evaluated LLM judges on bilingual support responses.</h1>
             <p className="hero-lead">
-              I built a bilingual test bench to measure when an LLM judge agrees with documented
-              support-quality references — and when response-order sensitivity should force it to
-              abstain.
+              I compared four strategies on 36 cases, reversed every response order, and ran a
+              targeted verbosity stress test against documented reference decisions.
             </p>
             <div className="hero-actions">
               <a className="primary-button" href="#results">
@@ -569,7 +606,7 @@ export default function App() {
               </a>
             </div>
           </div>
-          <aside className="hero-panel">
+          <aside className="hero-panel" data-reveal>
             <div className="hero-panel-head">
               <span>Experiment / 001</span>
               <span className="status-dot">Reproducible</span>
@@ -595,33 +632,33 @@ export default function App() {
           </aside>
         </section>
 
-        <section className="thesis-band">
-          <div><ShieldCheck size={19} /> Safety-aware</div>
-          <div><Languages size={19} /> EN + PT-PT</div>
-          <div><RefreshCw size={18} /> Order tested</div>
-          <div><Braces size={19} /> Raw outputs included</div>
-          <div><BookOpen size={19} /> Provenance documented</div>
+        <section className="thesis-band" data-reveal aria-label="Experiment characteristics">
+          <div><span>Dataset</span><strong>36 cases</strong></div>
+          <div><span>Languages</span><strong>EN / PT-PT</strong></div>
+          <div><span>Passes</span><strong>A/B + B/A</strong></div>
+          <div><span>Inference</span><strong>Local</strong></div>
+          <div><span>Artifacts</span><strong>Committed</strong></div>
         </section>
 
         <section className="section-shell results-section" id="results">
-          <div className="section-heading split-heading">
+          <div className="section-heading split-heading" data-reveal>
             <div>
-              <div className="eyebrow"><span /> RESULTS</div>
-              <h2>One score is not enough.</h2>
+              <div className="eyebrow"><span /> BASE BENCHMARK / 36 CASES</div>
+              <h2>Strategy performance on the reference set</h2>
             </div>
             <p>
-              Agreement without coverage rewards abstention. Coverage without order testing hides
-              instability. I report both, with denominators and uncertainty.
+              I report agreement together with coverage, confidence intervals, and order-flip
+              rates so abstentions and unstable decisions remain visible.
             </p>
           </div>
 
-          <div className="strategy-grid">
+          <div className="strategy-grid" data-reveal>
             {sortedStrategies.map((item) => (
               <StrategyCard item={item} featured={item.strategy === 'rubric_selective'} key={item.strategy} />
             ))}
           </div>
 
-          <div className="insight-grid">
+          <div className="insight-grid" data-reveal>
             <article className="frontier-card">
               <div className="card-heading">
                 <div>
@@ -633,10 +670,8 @@ export default function App() {
               <ReliabilityChart strategies={sortedStrategies} />
             </article>
             <article className="tradeoff-card">
-              <span className="tradeoff-kicker">THE ABSTENTION TRADE-OFF</span>
-              <h3>
-                I rejected <em>{abstentions}</em> unstable judgments.
-              </h3>
+              <span className="tradeoff-kicker">ORDER-STABILITY FILTER</span>
+              <h3>I excluded {abstentions} judgments after the A/B swap.</h3>
               <p>
                 Reversing A and B changed the rubric's normalized decision in{' '}
                 <strong>{pct(rubric?.order_flip_rate ?? null)}</strong> of comparable cases. The
@@ -658,14 +693,14 @@ export default function App() {
         </section>
 
         <section className="parity-section section-shell">
-          <div className="section-heading split-heading compact-heading">
+          <div className="section-heading split-heading compact-heading" data-reveal>
             <div>
-              <div className="eyebrow"><span /> LANGUAGE CHECK</div>
-              <h2>Same scenario. Another language.</h2>
+              <div className="eyebrow"><span /> LANGUAGE BREAKDOWN</div>
+              <h2>Agreement in English and Portuguese</h2>
             </div>
             <p>
-              Consistency is not proof of fairness, but a bilingual pair makes language drift
-              visible instead of averaging it away.
+              I pair each scenario across both languages so differences remain visible instead of
+              being hidden inside one aggregate score.
             </p>
           </div>
           <BreakdownBars data={data} strategy="rubric_selective" />
@@ -673,10 +708,10 @@ export default function App() {
 
         <section className="cases-section" id="cases">
           <div className="section-shell">
-            <div className="section-heading split-heading compact-heading">
+            <div className="section-heading split-heading compact-heading" data-reveal>
               <div>
-                <div className="eyebrow light"><span /> CASE EXPLORER</div>
-                <h2>Don't trust the aggregate. Read the cases.</h2>
+                <div className="eyebrow light"><span /> CASE-LEVEL EVIDENCE</div>
+                <h2>Inspect individual judge decisions</h2>
               </div>
               <p>
                 Filter all 36 comparisons, inspect each answer, and see the judge rationale,
@@ -687,32 +722,61 @@ export default function App() {
           </div>
         </section>
 
-        <section className="method-section section-shell" id="method">
-          <div className="method-intro">
-            <div className="eyebrow"><span /> METHOD</div>
-            <h2>Built to be challenged, not just showcased.</h2>
-            <p>
-              Every visual traces back to committed JSON. Every model choice records the raw
-              output. Every translated preference says exactly what it is.
-            </p>
-            <a className="text-button" href="https://github.com/ruimiguelyo/judgeshift-cx/tree/main/docs">
-              Open the documentation <ArrowUpRight size={15} />
-            </a>
-          </div>
-          <div className="method-steps">
-            <div><span>01</span><section><h3>Curate</h3><p>12 controlled support scenarios plus 6 unanimous HelpSteer3 preference pairs, each in EN and pt-PT.</p></section></div>
-            <div><span>02</span><section><h3>Judge twice</h3><p>Run holistic and rubric prompts with original and reversed response order under deterministic local inference.</p></section></div>
-            <div><span>03</span><section><h3>Normalize</h3><p>Map the swapped letter back to response identity so position changes cannot masquerade as agreement.</p></section></div>
-            <div><span>04</span><section><h3>Measure honestly</h3><p>Report uncertainty, subgroup denominators, coverage, kappa, order flips, language consistency, and abstentions.</p></section></div>
+        <section className="method-section" id="method">
+          <div className="section-shell method-shell" data-reveal>
+            <header className="method-header">
+              <div>
+                <div className="eyebrow light"><span /> METHOD / EXECUTION TRACE</div>
+                <h2>How I produced each score</h2>
+              </div>
+              <div className="method-run-meta">
+                <div><span>Run mode</span><strong>Local / deterministic</strong></div>
+                <div><span>Model</span><strong>{compactModel(data.metadata.model)}</strong></div>
+                <div><span>Remote calls</span><strong>0</strong></div>
+              </div>
+            </header>
+
+            <div className="method-ledger" aria-label="Evaluation execution stages">
+              <div className="method-ledger-head" aria-hidden="true">
+                <span>Stage</span><span>Operation</span><span>Committed evidence</span>
+              </div>
+              <article>
+                <div className="method-stage"><span>01</span><strong>DATA</strong></div>
+                <div><h3>Curate the reference set</h3><p>I combine controlled support scenarios with documented HelpSteer3 preference pairs in English and pt-PT.</p></div>
+                <div className="method-evidence"><code>data/golden_dataset.jsonl</code><span>36 cases · 18 pairs</span></div>
+              </article>
+              <article>
+                <div className="method-stage"><span>02</span><strong>INFER</strong></div>
+                <div><h3>Judge both response orders</h3><p>I run holistic and rubric prompts with A/B and B/A presentation under greedy local inference.</p></div>
+                <div className="method-evidence"><code>artifacts/decisions.jsonl</code><span>216 decisions / experiment</span></div>
+              </article>
+              <article>
+                <div className="method-stage"><span>03</span><strong>NORMALIZE</strong></div>
+                <div><h3>Map letters back to response identity</h3><p>I normalize swapped outputs before comparing choices, so a position change cannot appear as agreement.</p></div>
+                <div className="method-evidence"><code>original + swapped</code><span>Order flips retained</span></div>
+              </article>
+              <article>
+                <div className="method-stage"><span>04</span><strong>REPORT</strong></div>
+                <div><h3>Calculate reliability metrics</h3><p>I report agreement, uncertainty, coverage, kappa, order flips, language consistency, and abstentions.</p></div>
+                <div className="method-evidence"><code>artifacts/results.json</code><span>Dashboard input</span></div>
+              </article>
+            </div>
+
+            <footer className="method-footer">
+              <p>Every chart reads committed JSON; raw model output and provenance remain available for inspection.</p>
+              <a className="text-button" href="https://github.com/ruimiguelyo/judgeshift-cx/tree/main/docs">
+                Open the documentation <ArrowUpRight size={15} />
+              </a>
+            </footer>
           </div>
         </section>
 
         <section className="limitations-band">
-          <div className="section-shell limitations-inner">
+          <div className="section-shell limitations-inner" data-reveal>
             <CircleAlert size={25} />
             <div>
-              <span>READ THIS BEFORE THE HEADLINE NUMBER</span>
-              <h2>This is a compact engineering study, not a universal benchmark.</h2>
+              <span>STUDY SCOPE</span>
+              <h2>36 cases across 18 bilingual scenario pairs</h2>
               <p>
                 The translated human preferences are not independent Portuguese annotations;
                 policy references reflect documented author judgment; 18 scenario groups produce
@@ -726,11 +790,11 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="site-footer section-shell">
+      <footer className="site-footer section-shell" data-reveal>
         <div className="footer-main">
           <div>
             <a className="wordmark" href="#top"><span className="brand-mark">JS</span><span>JudgeShift <em>CX</em></span></a>
-            <p>I built this project to make AI-agent evaluation more inspectable, multilingual, and honest about uncertainty.</p>
+            <p>I built this project to inspect AI-agent evaluation decisions, compare languages, and measure uncertainty explicitly.</p>
           </div>
           <div className="footer-links">
             <section><span>PROJECT</span><a href="#results">Results</a><a href="#cases">Cases</a><a href="#method">Method</a></section>
