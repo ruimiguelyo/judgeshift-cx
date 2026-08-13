@@ -64,6 +64,26 @@ baseline becomes evidence about the dataset, not evidence that the heuristic und
 - an optional Braintrust-compatible evaluation entry point;
 - a typed Python pipeline, automated tests, and a static TypeScript dashboard.
 
+## Evaluation foundations I studied
+
+I built JudgeShift CX while working through Braintrust's evaluation material. These resources
+helped me turn the general idea of “LLM-as-a-judge” into a reproducible engineering workflow:
+
+- [Intro to Evals with Braintrust](https://www.youtube.com/watch?v=9uEay1jQM3w) — I applied the
+  dataset, prompt, scorer, and evaluation-workflow pattern to my committed golden set and judge
+  strategies.
+- [Evals 101](https://www.youtube.com/watch?v=bk0TmxoZlUY) — I used the offline-evaluation and
+  replay mindset for local, deterministic runs with raw decisions and reports kept in the repo.
+- [Braintrust Evals documentation](https://www.braintrust.dev/docs/evaluate) — I followed the
+  custom-scorer and evaluation-entry-point ideas in my Braintrust-compatible adapter.
+- [What is an LLM-as-a-judge?](https://www.braintrust.dev/articles/what-is-llm-as-a-judge) — I
+  translated judge criteria into holistic, rubric, and selective prompts, then tested them for
+  order sensitivity and abstention instead of trusting a single score.
+
+The resources are references for the implementation, not a substitute for the committed
+evidence: the dataset, prompts, raw outputs, metrics, limitations, and replay command remain
+available for inspection below.
+
 ## Reproduce it
 
 The committed `artifacts/` directory contains the exact raw decisions and report shown in the
