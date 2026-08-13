@@ -49,7 +49,7 @@ The project ultimately became an evaluation layer for a broader customer-support
 - an optional Braintrust-compatible evaluation entry point;
 - a typed Python pipeline, automated tests, and a static TypeScript dashboard.
 
-### Evaluation foundations I studied and helped me build this
+## Evaluation foundations I studied and helped me build this
 A lot of what I learned while building this project came from Braintrust's material and videos.
 
 I started with their content on evals and LLM-as-a-judge, then searched for other ways to measure agreement between the judges and the expected results. That's how I ended up using Cohen's kappa from scikit-learn, which made more sense for what I wanted to measure than just looking at accuracy.
