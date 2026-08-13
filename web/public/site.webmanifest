@@ -4,8 +4,8 @@
   "description": "A bilingual, human-grounded study of LLM-as-a-judge reliability in customer support.",
   "start_url": "/judgeshift-cx/",
   "display": "standalone",
-  "background_color": "#f4f0e8",
-  "theme_color": "#102f27",
+  "background_color": "#ffffff",
+  "theme_color": "#203524",
   "icons": [
     {
       "src": "favicon.svg",
